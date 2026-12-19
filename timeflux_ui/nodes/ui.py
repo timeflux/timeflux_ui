@@ -227,7 +227,8 @@ class UI(Node):
         if topic:
             # Send to all this topic's subscribers
             if topic in self._subscriptions:
-                for uuid in self._subscriptions[topic]:
+                # Iterate over a copy: a client may unsubscribe or disconnect during an await
+                for uuid in self._subscriptions[topic].copy():
                     if self._is_alive(uuid):
                         await self._clients[uuid]["socket"].send_str(message)
         self._dispose()
